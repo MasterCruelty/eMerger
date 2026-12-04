@@ -44,3 +44,9 @@ teardown() {
     run sys_lib 'PKG_MANAGERS=(); DISK_MIN_FREE_MB=1024; doctor_run; echo rc=$?'
     [[ "$output" == *"disk: 1500MB free on /"* ]]
 }
+
+@test "doctor: Termux without sudo runs as the user" {
+    run sys_lib 'sys_is_root() { return 1; }; sys_has() { [[ $1 != sudo ]]; }
+                 PREFIX=/data/data/com.termux/files/usr; _doctor_sudo'
+    [[ "$output" == *"Termux without sudo: runs as the user"* ]]
+}
