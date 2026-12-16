@@ -42,10 +42,18 @@ sys_free_space() {
 # Return 0 when the effective uid is 0.
 sys_is_root() { [[ ${EUID:-$(id -u)} -eq 0 ]]; }
 
+# Return 0 inside Termux on Android.
+sys_is_termux() { [[ -n ${TERMUX_VERSION:-} || ${PREFIX:-} == */com.termux/* ]]; }
+
+# Return 0 in Termux without sudo (the Play Store build), where the user owns
+# the package prefix.
+sys_termux_no_sudo() { sys_is_termux && ! sys_has sudo; }
+
 # Print the privilege prefix for a root-only command: nothing as root (a
-# container or CI image may have no sudo), `sudo` otherwise.
+# container or CI image may have no sudo) or in Termux without sudo,
+# `sudo` otherwise.
 sys_sudo_prefix() {
-    sys_is_root || printf 'sudo'
+    sys_is_root || sys_termux_no_sudo || printf 'sudo'
     return 0
 }
 

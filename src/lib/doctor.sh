@@ -89,6 +89,8 @@ _doctor_shell() {
 _doctor_sudo() {
     if sys_is_root; then
         _doctor_ok "running as root"
+    elif sys_termux_no_sudo; then
+        _doctor_ok "Termux without sudo: runs as the user"
     elif sudo -n true 2>/dev/null; then
         _doctor_ok "sudo cached"
     else

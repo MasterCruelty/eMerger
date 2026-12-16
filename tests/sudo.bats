@@ -85,3 +85,26 @@ teardown() {
     [ "${lines[0]}" = "root=[]" ]
     [ "${lines[1]}" = "user=[sudo]" ]
 }
+
+@test "termux without sudo: no sudo prefix, no sudo check" {
+    stub apt 'exit 0'
+    local no_sudo='sys_has() { [[ $1 != sudo ]] && command -v "$1" >/dev/null 2>&1; }'
+    run lib "$no_sudo"'; DRY_RUN=1; PATH=$STUBS:/usr/bin:/bin; sys_is_root() { return 1; }
+             PREFIX=/data/data/com.termux/files/usr; pkg_run apt 2>&1'
+    [[ "$output" == *"[dry-run] apt"* ]]
+    [[ "$output" != *"sudo"* ]]
+    run lib "$no_sudo"'; TERMUX_VERSION=0.118.1; ARG_ONLY=apt
+             if run_needs_sudo; then echo sudo; else echo none; fi'
+    [ "$output" = "none" ]
+}
+
+@test "termux with sudo: sudo prefix and sudo check" {
+    stub apt 'exit 0'
+    stub sudo 'exit 0'
+    run lib 'DRY_RUN=1; PATH=$STUBS:/usr/bin:/bin; sys_is_root() { return 1; }
+             PREFIX=/data/data/com.termux/files/usr; pkg_run apt 2>&1'
+    [[ "$output" == *"[dry-run] sudo apt"* ]]
+    run lib 'TERMUX_VERSION=0.118.1; ARG_ONLY=apt
+             if run_needs_sudo; then echo sudo; else echo none; fi'
+    [ "$output" = "sudo" ]
+}

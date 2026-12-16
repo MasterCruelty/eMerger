@@ -29,9 +29,10 @@ run_skip_reason() {
 
 # Return 0 if a manager selected for this run, or the deep clean (Linux,
 # not under --soft-clean), needs sudo.
-# Same selection as the run loop (run_skip_reason).
+# Same selection as the run loop (run_skip_reason). Never in Termux without sudo.
 run_needs_sudo() {
     local manager
+    sys_termux_no_sudo && return 1
     for manager in "${PKG_MANAGERS[@]}"; do
         pkg_detect "$manager" || continue
         run_skip_reason "$manager"

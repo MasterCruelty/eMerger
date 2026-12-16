@@ -40,15 +40,15 @@ stub() {
 }
 
 # Set up the full fixture of the feature files: setup_home and setup_xdg, EMERGER_STATE,
-# the detection cache directory and an empty TMPDIR under HOME, no display or
-# QUIET_HOURS, stubs first on PATH, and ibus (logging to $HOME/ibus.log) and
-# notify-send stubbed so a real run never reaches the host's.
+# the detection cache directory and an empty TMPDIR under HOME, no display,
+# QUIET_HOURS or Termux variables, stubs first on PATH, and ibus (logging to
+# $HOME/ibus.log) and notify-send stubbed so a real run never reaches the host's.
 setup_env() {
     setup_home
     setup_xdg
     export EMERGER_STATE="$XDG_STATE_HOME/emerger"
     export TMPDIR="$HOME/tmp"
-    unset DISPLAY WAYLAND_DISPLAY QUIET_HOURS
+    unset DISPLAY WAYLAND_DISPLAY QUIET_HOURS TERMUX_VERSION PREFIX
     mkdir -p "$TMPDIR" "$XDG_CACHE_HOME/emerger"
     stub ibus 'echo "ibus $*" >>"$HOME/ibus.log"'
     stub notify-send 'exit 0'
